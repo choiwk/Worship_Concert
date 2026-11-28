@@ -238,13 +238,14 @@ function renderSongList() {
 
     subs.forEach(part => {
       const sub = _el('span', 'song-sub');
+      sub.appendChild(_el('span', 'song-sub-link', t('songs.then', '이어서')));
       sub.appendChild(_el('span', 'song-sub-title', _partLabel(part)));
       if (part.note) sub.appendChild(_el('span', 'song-sub-note', '(' + _noteName(part.note) + ')'));
       mid.appendChild(sub);
     });
 
     // 안에 무엇이 들어 있는지 미리 알려준다.
-    // 말씀은 12곡 중 일부에만 있어서 장식이 아니라 실제 정보가 된다.
+    // 말씀은 일부 곡에만 있어서 장식이 아니라 실제 정보가 된다.
     const meta = _el('span', 'song-meta');
     if (song.parts.some(p => p.lyrics)) meta.appendChild(_metaTag('icon-lyrics', t('songs.lyrics', '가사')));
     if (song.parts.some(p => p.bible)) meta.appendChild(_metaTag('icon-verse', t('songs.verse', '말씀')));
@@ -551,6 +552,8 @@ function renderSongDetail(slug) {
 
     if (part.label) {
       const h = _el('h2', 'song-part-label', _partLabel(part));
+      // 둘째 곡부터는 앞 곡에 이어 부른다는 표시
+      if (i > 0) h.prepend(_el('span', 'song-part-link', t('songs.then', '이어서')));
       // '후렴만' 처럼 그 파트를 어떻게 부르는지 — 제목 옆 꼬리표로
       if (part.note) h.appendChild(_el('span', 'song-part-note', '(' + _noteName(part.note) + ')'));
       sec.appendChild(h);

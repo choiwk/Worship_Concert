@@ -13,7 +13,7 @@
 
 @font-face {
   font-family: 'Sarang';
-  src: url('../../public/fonts/Sarang-site.woff2?v=173') format('woff2');
+  src: url('../../public/fonts/Sarang-site.woff2?v=174') format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -21,7 +21,7 @@
 
 @font-face {
   font-family: 'Sarang Full';
-  src: url('../../public/fonts/Sarang-full.woff2?v=173') format('woff2');
+  src: url('../../public/fonts/Sarang-full.woff2?v=174') format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -1176,6 +1176,20 @@ h1, h2, h3, h4, h5, h6 { font-weight: 400; }
   border-bottom: 1.5px solid var(--clay-wash);
   border-bottom-left-radius: 5px;
 }
+
+/* '이어서' — 앞 곡에 이어 부르는 곡이라는 표시 (곡 리스트·곡 화면) */
+.song-sub-link,
+.song-part-link {
+  display: inline-block;
+  padding: 0 7px;
+  border: 1px solid var(--clay);
+  border-radius: 999px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--clay);
+  white-space: nowrap;
+}
+.song-part-link { margin-right: 8px; vertical-align: 0.15em; }
 
 .song-sub-title {
   font-size: clamp(13px, 3.4vw, 15px);
@@ -3701,7 +3715,7 @@ html.main-cinema #page-main { min-height: 0; }
   content: '';
   position: absolute;
   inset: 0;
-  background: #17120d url("../../public/videos/main-portrait-poster.jpg?v=173") center / cover no-repeat;
+  background: #17120d url("../../public/videos/main-portrait-poster.jpg?v=174") center / cover no-repeat;
   animation: cinemaStill 28s ease-in-out infinite alternate;
 }
 @keyframes cinemaStill {
@@ -4461,7 +4475,7 @@ html.sd-anim .song-page .song-nav:not(.sd-in) { opacity: 0; transform: translate
 .tab-veil.to-dark .tab-veil-paper {
   background:
     linear-gradient(rgba(23, 18, 13, .62), rgba(23, 18, 13, .62)),
-    #17120d url("../../public/videos/main-portrait-poster.jpg?v=173") center / cover no-repeat;
+    #17120d url("../../public/videos/main-portrait-poster.jpg?v=174") center / cover no-repeat;
 }
 .tab-veil.from-top .tab-veil-paper {
   -webkit-mask-image: linear-gradient(to bottom, #000 calc(var(--handoff, 0) * 140% - 40%), transparent calc(var(--handoff, 0) * 140%));

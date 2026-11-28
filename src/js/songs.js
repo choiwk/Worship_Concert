@@ -6,7 +6,7 @@
 
    필드
      no       곡 번호 (문자열, 화면에 그대로 노출)
-     noEnd    이어 부르는 곡을 한 카드로 묶을 때 끝 번호 (예: no '06', noEnd '07')
+     noEnd    이어 부르는 곡을 번호 둘로 셀 때만 끝 번호 (지금은 타임테이블대로 한 번호라 안 씀)
      slug     URL 조각. 해시 라우팅에 쓰인다 (#/songs/02)
      title    곡 제목
      artist   원곡자 (있을 때만)
@@ -129,13 +129,14 @@ const SONGS = [
   {
     no: '03',
     slug: '03',
-    title: "사랑의 계절",
+    title: "사랑의 계절 / 우린 주를 만나고",
     artist: "WELOVE",
     tag: null,
     section: 'worship',
     youtube: "https://youtu.be/o397Pw6T7Xg?si=jkVNhmdMheGsJZ4t",
     parts: [
       {
+        label: "사랑의 계절",
         lyrics: `하늘 끝에 서 있는 우릴 한데 모아주신 주님
 선하신 손길로 보살펴 주시네
 당신 품 안에서 용서와 사랑 가르치신 주님
@@ -148,19 +149,9 @@ const SONGS = [
 
 주의 계절은, 사랑의 계절은
 이날부터 새날까지 이르리`
-      }
-    ]
-  },
-
-  {
-    no: '04',
-    slug: '04',
-    title: "우린 주를 만나고",
-    tag: null,
-    section: 'worship',
-    youtube: "https://youtu.be/o397Pw6T7Xg?si=jkVNhmdMheGsJZ4t",
-    parts: [
+      },
       {
+        label: "우린 주를 만나고",
         lyrics: `우린 주를 만나고
 새로운 삶을 시작했네
 모든 것을 할 수 있을 거라고
@@ -207,8 +198,8 @@ const SONGS = [
   },
 
   {
-    no: '05',
-    slug: '05',
+    no: '04',
+    slug: '04',
     title: "우리가 주를 더욱 사랑하고",
     tag: null,
     section: 'worship',
@@ -256,9 +247,8 @@ const SONGS = [
   },
 
   {
-    no: '06',
-    noEnd: '07',            // 이어 부르는 곡 — 카드 하나에 번호 둘
-    slug: '06',
+    no: '05',
+    slug: '05',
     title: "마음의 예배 / 내 삶의 이유라",
     tag: null,
     section: 'word',
@@ -323,9 +313,8 @@ const SONGS = [
   },
 
   {
-    no: '08',
-    noEnd: '09',            // 이어 부르는 곡 — 카드 하나에 번호 둘
-    slug: '08',
+    no: '06',
+    slug: '06',
     title: "온 땅의 주인 / 비 준비하시니",
     tag: null,
     section: 'prayer',
@@ -360,6 +349,85 @@ const SONGS = [
 네 하나님을
 감사함으로 그 앞에 나가며
 주 임재 앞에 경배해`
+      }
+    ]
+  },
+
+  {
+    no: '07',
+    slug: '07',
+    title: "우리가 서로 사랑하자",
+    tag: "주제곡",
+    section: 'celebration',
+    youtube: "https://youtu.be/OiICN75Oqv4?si=PaAW4wP2dMEiDGWi",
+    parts: [
+      {
+        lyrics: `여기 모인 우리 모두가
+마음 열어 서로를 사랑하고
+서로를 돌아보며 주의 사랑을
+서로에게 흘려보내기를
+
+주의 마음 가진 우리가
+그의 뜻 따라 서로를 사랑하고
+모두를 품어내며 그의 나라를
+이곳에 이루어내기를
+
+오라 우리가 서로 사랑하자
+우리가 주를 찬양하자
+주가 우릴 사랑하라 하셨으니
+그 사랑으로 우리 사랑하자`,
+        bible: bibleRef("요한1서 4장 7-8절", "1JN.4.7-8", [
+          [7, "사랑하는 자들아 우리가 서로 사랑하자 사랑은 하나님께 속한것이니 사랑하는 자마다 하나님께로 나서 하나님을 알고"],
+          [8, "사랑하지 아니하는 자는 하나님을 알지 못하나니 이는 하나님은 사랑이심이라"]
+        ])
+      }
+    ]
+  },
+
+  {
+    no: '08',
+    slug: '08',
+    title: "주를 바라보며 / 주를 찾는 모든 자들이",
+    tag: null,
+    section: 'celebration',
+    youtube: "https://youtu.be/bgdU5_BbACM?si=MXnnTiwRyCXMj-6H",
+    parts: [
+      { label: "주를 바라보며", lyrics: '' },
+      { label: "주를 찾는 모든 자들이", lyrics: '' }
+    ]
+  },
+
+  {
+    no: '09',
+    slug: '09',
+    title: "Celebrate the Light",
+    tag: null,
+    section: 'celebration',
+    youtube: "https://youtu.be/C7ljupgyN9U?si=-iaAmqnd3kZlkqTu",
+    parts: [
+      {
+        lyrics: `우리에게 임하신 그의 빛으로
+난 내 안의 어둠 사라져 새롭게 됐네
+주가 날 사랑하니 더 이상 난 숨지 않으리
+주가 내게 오셔서 행하신 일 찬양해 (찬양해!)
+
+Celebrate the light 온 세상 비추네
+Celebrate the light 기쁨의 춤 추네
+Celebrate the light 영원한 노래로
+높여 찬양해 오 주를 기뻐해
+Celebrate the light
+
+Celebrate the light 온 세상 비추네
+Celebrate the light 기쁨의 춤 추네
+Celebrate the light 영원한 노래로
+높여 찬양해 오 주를 기뻐해
+Celebrate the light
+
+Celebrate the light
+Celebrate the light`,
+        bible: bibleRef("이사야 60장 1절", "ISA.60.1", [
+          [1, "일어나라 빛을 발하라 이는 네 빛이 이르렀고 여호와의 영광이 네 위에 임하였음이니라"]
+        ])
       }
     ]
   },
@@ -403,41 +471,10 @@ const SONGS = [
   {
     no: '11',
     slug: '11',
-    title: "우리가 서로 사랑하자",
-    tag: "주제곡",
-    section: 'celebration',
-    youtube: "https://youtu.be/OiICN75Oqv4?si=PaAW4wP2dMEiDGWi",
-    parts: [
-      {
-        lyrics: `여기 모인 우리 모두가
-마음 열어 서로를 사랑하고
-서로를 돌아보며 주의 사랑을
-서로에게 흘려보내기를
-
-주의 마음 가진 우리가
-그의 뜻 따라 서로를 사랑하고
-모두를 품어내며 그의 나라를
-이곳에 이루어내기를
-
-오라 우리가 서로 사랑하자
-우리가 주를 찬양하자
-주가 우릴 사랑하라 하셨으니
-그 사랑으로 우리 사랑하자`,
-        bible: bibleRef("요한1서 4장 7-8절", "1JN.4.7-8", [
-          [7, "사랑하는 자들아 우리가 서로 사랑하자 사랑은 하나님께 속한것이니 사랑하는 자마다 하나님께로 나서 하나님을 알고"],
-          [8, "사랑하지 아니하는 자는 하나님을 알지 못하나니 이는 하나님은 사랑이심이라"]
-        ])
-      }
-    ]
-  },
-
-  {
-    no: '12',
-    slug: '12',
     title: "주와 함께 살아가야해",
     tag: null,
     section: 'sending',
-    youtube: "https://youtu.be/Q6H1JA9rsbs?si=xLAtuDiBvKSpXFX6",
+    youtube: "https://youtu.be/Q6H1JA9rsbs?si=SXh76XyNyVFabPoz",
     parts: [
       {
         lyrics: `험한 이 세상을 사는 동안에
@@ -446,6 +483,7 @@ const SONGS = [
 나를 향한 뜻을 생각해야 해
 
 외론 이 세상을 걷는 동안에
+우린 주와 함께 살아가야 해
 어두운 절망이 내 눈을 가려도
 나를 향한 소망 붙들어야 해
 
@@ -462,7 +500,18 @@ const SONGS = [
 세상이 모르는 가장 아름다우신
 주와 함께 걸어갈 거야
 
-우린 주와 함께 살아가야 해`
+믿음 은혜 소망
+참된 진리가 여기에 있네
+
+내 뜻대로 되지 않을지도 몰라
+나 가진 걸 놓아야 할지도 몰라
+세상이 모르는 가장 아름다우신
+주와 함께 걸어갈 거야
+
+우린 주와 함께 살아가야 해`,
+        bible: bibleRef("갈라디아서 2장 20절", "GAL.2.20", [
+          [20, "이제는 내가 사는 것이 아니요 오직 내 안에 그리스도께서 사시는 것이라"]
+        ], "20절 가운데 한 부분입니다")
       }
     ]
   }
