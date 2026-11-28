@@ -13,7 +13,7 @@
 
 @font-face {
   font-family: 'Sarang';
-  src: url('../../public/fonts/Sarang-site.woff2?v=176') format('woff2');
+  src: url('../../public/fonts/Sarang-site.woff2?v=178') format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -21,7 +21,7 @@
 
 @font-face {
   font-family: 'Sarang Full';
-  src: url('../../public/fonts/Sarang-full.woff2?v=176') format('woff2');
+  src: url('../../public/fonts/Sarang-full.woff2?v=178') format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -3715,7 +3715,7 @@ html.main-cinema #page-main { min-height: 0; }
   content: '';
   position: absolute;
   inset: 0;
-  background: #17120d url("../../public/videos/main-portrait-poster.jpg?v=176") center / cover no-repeat;
+  background: #17120d url("../../public/videos/main-portrait-poster.jpg?v=178") center / cover no-repeat;
   animation: cinemaStill 28s ease-in-out infinite alternate;
 }
 @keyframes cinemaStill {
@@ -4124,7 +4124,10 @@ html.main-cinema.on-main .tab-btn.active { color: #f0c3a8; }
    멈춘 자리에서 그대로 이어지도록 animation-play-state 만 바꾼다. 영상은 app.js 가 멈춘다. */
 html.tut-hold #page-main *,
 html.tut-hold #page-main *::before,
-html.tut-hold #page-main *::after { animation-play-state: paused !important; }
+html.tut-hold #page-main *::after,
+html.is-loading #page-main *,
+html.is-loading #page-main *::before,
+html.is-loading #page-main *::after { animation-play-state: paused !important; }   /* 로딩 중에도 멈춰 두었다가 화면이 드러날 때 시작 */
 
 /* 메인(어두운 영상)에서는 흰 크레파스 */
 html.main-cinema.on-main .share-fab { color: #fbf8f1; }
@@ -4475,7 +4478,7 @@ html.sd-anim .song-page .song-nav:not(.sd-in) { opacity: 0; transform: translate
 .tab-veil.to-dark .tab-veil-paper {
   background:
     linear-gradient(rgba(23, 18, 13, .62), rgba(23, 18, 13, .62)),
-    #17120d url("../../public/videos/main-portrait-poster.jpg?v=176") center / cover no-repeat;
+    #17120d url("../../public/videos/main-portrait-poster.jpg?v=178") center / cover no-repeat;
 }
 .tab-veil.from-top .tab-veil-paper {
   -webkit-mask-image: linear-gradient(to bottom, #000 calc(var(--handoff, 0) * 140% - 40%), transparent calc(var(--handoff, 0) * 140%));
@@ -5448,3 +5451,52 @@ html.lyrics-lg #songDetail.is-prayer .song-lyrics { line-height: 2.2; }
   .share-sheet .share-preview, .share-sheet .share-kakao, .share-sheet .share-options { opacity: 1; transform: none; transition: none; }
   .rsvp-done:not([hidden]) * { animation: none !important; }
 }
+
+
+/* ── 로딩 화면 ──
+   손글씨 글꼴과 첫 화면 사진이 오기 전에 글자가 기본 글꼴로 번쩍 바뀌는 것을 보이지 않게
+   바탕색으로 덮고, 가운데에 로딩바와 몇 % 받았는지를 보여 준다.
+   html.is-loading 이 빠지면 살짝 사라진다. 메인이 아닌 화면으로 들어오면 종이색(boot-paper). */
+.boot {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  background: #1d1814;
+  color: #efe6da;
+  --boot-track: rgba(255, 255, 255, .14);
+  --boot-fill: #e8a283;
+  transition: opacity .4s ease, visibility 0s linear .4s;
+}
+html:not(.is-loading) .boot { opacity: 0; visibility: hidden; pointer-events: none; }
+html.boot-paper .boot { background: var(--paper); color: var(--ink); --boot-track: rgba(50, 44, 37, .12); --boot-fill: var(--clay); }
+.boot-bar {
+  width: min(56vw, 240px);
+  height: 4px;
+  border-radius: 2px;
+  overflow: hidden;
+  background: var(--boot-track);
+}
+.boot-bar span {
+  display: block;
+  height: 100%;
+  background: var(--boot-fill);
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+/* 손글씨가 오기 전에 보이는 글자라 시스템 글꼴로 고정 (바뀌며 번쩍이지 않게) */
+.boot-pct {
+  margin: 0;
+  font-family: -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  -webkit-text-stroke-width: 0;
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: .04em;
+  font-variant-numeric: tabular-nums;
+}
+@media (prefers-reduced-motion: reduce) { .boot { transition: none; } }

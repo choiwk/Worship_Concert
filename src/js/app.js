@@ -862,7 +862,7 @@ function initMainCinema() {
   let stallTimer = null;
   let switching = false;            // 영상 파일을 바꾸는 중 (이때 나는 pause 는 무시)
   // 처음 방문 안내가 떠 있는 동안(html.tut-hold)은 영상도 멈춰 둔다
-  const onMain = () => parseHash().tab === 'main' && !document.hidden && !document.documentElement.classList.contains('tut-hold');
+  const onMain = () => parseHash().tab === 'main' && !document.hidden && !document.documentElement.classList.contains('tut-hold') && !document.documentElement.classList.contains('is-loading');
 
   /* ── 배경 영상 ─────────────────────────────────────────
      1) 사진(80KB)을 먼저 깐다. 영상이 늦어도 첫 화면이 비지 않는다.
@@ -3055,7 +3055,31 @@ route();
 /* 처음 연 기기에서만, 메인에서 「위아래로 넘겨 보세요」를 띄우고 3.2초 뒤(또는 손을 대면) 걷는다.
    안내가 떠 있는 동안은 html.tut-hold 로 메인의 영상·글씨 쓰기 등 모든 움직임을 멈추고(음악은 그대로),
    걷히면 멈춘 자리에서 이어 간다. 안내는 누르는 동작을 가로채지 않으므로 첫 스와이프가 그대로 화면을 넘긴다. */
-(function _scrollTutorial() {
+/* 로딩 화면 걷기: 손글씨 글꼴과 (메인이면) 첫 화면 사진이 오면 걷는다. 느린 망이면 4초에서 끊고 그냥 보여 준다.
+   하나씩 받을 때마다 로딩바 목표(%)를 올리고, 100%를 잠깐 보여 준 뒤 걷는다.
+   걷히면 tut-change 로 알려 멈춰 둔 영상·글씨 쓰기를 시작하게 한다. */
+const _bootReady = (function () {
+  const root = document.documentElement;
+  if (!root.classList.contains('is-loading')) return Promise.resolve();
+  const goal = g => { if (window._bootGoal) window._bootGoal(g); };
+  goal(60);                                       // 여기까지 왔으면 화면 코드는 다 받았다
+  const waits = [];
+  if (document.fonts && document.fonts.load) waits.push(document.fonts.load('16px Sarang').catch(() => {}));
+  const poster = document.querySelector('link[rel="preload"][as="image"]');
+  if (poster && parseHash().tab === 'main') waits.push(new Promise(done => {
+    const img = new Image(); img.onload = img.onerror = done; img.src = poster.href;
+  }));
+  let got = 0;
+  waits.forEach(w => w.then(() => goal(60 + 35 * (++got) / waits.length)));
+  return Promise.race([Promise.all(waits), new Promise(done => setTimeout(done, 4000))])
+    .then(() => { goal(100); return new Promise(done => setTimeout(done, 350)); })
+    .then(() => {
+      root.classList.remove('is-loading');
+      window.dispatchEvent(new Event('tut-change'));
+    });
+})();
+
+_bootReady.then(function _scrollTutorial() {
   const el = document.getElementById('scrollTut');
   if (!el) return;
   try { if (localStorage.getItem('wc-tut')) return; } catch (e) { return; }
@@ -3079,4 +3103,4 @@ route();
   el.hidden = false;
   setTimeout(() => el.classList.add('is-on'), 300);
   setTimeout(hide, 3500);
-})();
+});

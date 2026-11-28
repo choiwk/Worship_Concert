@@ -51,12 +51,37 @@
      gstatic preconnect 는 남긴다 — 크메르어를 고르면 그쪽에서 서체를 받는다. -->
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
 <!-- 로컬 웹폰트 preload — 나눔손글씨 사랑해 아들 (사이트 전역 서브셋 70KB) -->
-<link rel="preload" href="public/videos/main-portrait-poster.jpg?v=176" as="image"/>
-<link rel="preload" href="public/fonts/Sarang-site.woff2?v=176" as="font" type="font/woff2" crossorigin=""/>
+<link rel="preload" href="public/videos/main-portrait-poster.jpg?v=178" as="image"/>
+<link rel="preload" href="public/fonts/Sarang-site.woff2?v=178" as="font" type="font/woff2" crossorigin=""/>
 <!-- ─── CSS (통합 스타일시트) ─── -->
-<link href="src/css/style.css?v=176" rel="stylesheet"/>
+<link href="src/css/style.css?v=178" rel="stylesheet"/>
+<!-- 손글씨 글꼴·첫 화면 사진이 준비될 때까지 로딩 화면을 덮어 둔다 (app.js 가 걷는다. 못 불러오면 6초 뒤 저절로 걷힘) -->
+<script>(function(r){r.classList.add('is-loading');if(/^#\/(?!main\b)./.test(location.hash))r.classList.add('boot-paper');setTimeout(function(){r.classList.remove('is-loading')},6000)})(document.documentElement)</script>
 </head>
 <body>
+<!-- 로딩 화면 — 손글씨 글꼴·첫 화면 사진을 받는 동안 몇 % 받았는지 보여 준다 (다 받으면 app.js 가 걷는다) -->
+<div class="boot" role="progressbar" aria-label="페이지를 불러오는 중" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+<div class="boot-bar" aria-hidden="true"><span id="bootFill"></span></div>
+<p class="boot-pct" id="bootPct" aria-hidden="true">0%</p>
+</div>
+<script>
+/* 숫자는 목표(goal)까지 부드럽게 따라간다. 처음 목표 40%, app.js 가 글꼴·사진을 받을 때마다 올리고 끝나면 100% */
+(function () {
+  var fill = document.getElementById('bootFill'), pct = document.getElementById('bootPct'),
+      box = fill.parentNode.parentNode, cur = 0, goal = 40, running = false;
+  function draw() {
+    cur = Math.min(goal, cur + Math.max(0.6, (goal - cur) * 0.12));
+    var n = Math.floor(cur);
+    fill.style.transform = 'scaleX(' + cur / 100 + ')';
+    pct.textContent = n + '%';
+    box.setAttribute('aria-valuenow', n);
+    running = cur < goal;
+    if (running) requestAnimationFrame(draw);
+  }
+  window._bootGoal = function (g) { goal = Math.max(goal, Math.min(100, g)); if (!running) { running = true; requestAnimationFrame(draw); } };
+  window._bootGoal(40);
+})();
+</script>
 <!-- SVG 심볼 정의 (중복 제거용) -->
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none">
 <symbol id="icon-yt" viewBox="0 0 24 24">
@@ -94,8 +119,8 @@
 <!-- 영상 주소는 JS 가 망 상태를 보고 고른다(고화질 4.2MB / 가벼운 985KB / 사진만).
      HTML 에 주소를 박아 두면 망이 느려도 고화질부터 받기 시작한다. -->
 <video id="cinemaVideo" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback
-  data-src-full="public/videos/main-portrait.mp4?v=176"
-  data-src-light="public/videos/main-portrait-light.mp4?v=176"></video>
+  data-src-full="public/videos/main-portrait.mp4?v=178"
+  data-src-light="public/videos/main-portrait-light.mp4?v=178"></video>
 <div class="cinema-scrim"></div>
 </div>
 <div class="cinema-track" id="cinemaTrack">
@@ -333,9 +358,9 @@
 </div>
 </section><div class="divider reveal"></div><section class="scene">
 <div class="scene-img-wrap">
-<img alt="함께 찬양" loading="lazy" src="public/images/story-09-0.JPG?v=176" style="aspect-ratio:3/2"/>
-<img alt="함께 찬양" loading="lazy" src="public/images/story-09-1.JPG?v=176" style="aspect-ratio:3/2"/>
-<img alt="함께 찬양" loading="lazy" src="public/images/story-09-2.JPG?v=176" style="aspect-ratio:3/2"/>
+<img alt="함께 찬양" loading="lazy" src="public/images/story-09-0.JPG?v=178" style="aspect-ratio:3/2"/>
+<img alt="함께 찬양" loading="lazy" src="public/images/story-09-1.JPG?v=178" style="aspect-ratio:3/2"/>
+<img alt="함께 찬양" loading="lazy" src="public/images/story-09-2.JPG?v=178" style="aspect-ratio:3/2"/>
 </div>
 <div class="scene-text reveal">
 <p class="ch-label">07. 공동체</p>
@@ -802,11 +827,11 @@
 <!-- Toast -->
 <div class="toast" id="toast" role="alert" aria-live="polite"></div>
 <!-- ─── JavaScript (통합 스크립트) ─── -->
-<script src="src/js/i18n.js?v=176" defer></script>
-<script src="src/js/bible.js?v=176" defer></script>
-<script src="src/js/songs.js?v=176" defer></script>
-<script src="src/js/members.js?v=176" defer></script>
-<script src="src/js/app.js?v=176" defer></script>
+<script src="src/js/i18n.js?v=178" defer></script>
+<script src="src/js/bible.js?v=178" defer></script>
+<script src="src/js/songs.js?v=178" defer></script>
+<script src="src/js/members.js?v=178" defer></script>
+<script src="src/js/app.js?v=178" defer></script>
 <script>
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('sw.js').catch(() => {});
