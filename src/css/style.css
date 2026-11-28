@@ -13,7 +13,7 @@
 
 @font-face {
   font-family: 'Sarang';
-  src: url('../../public/fonts/Sarang-site.woff2?v=174') format('woff2');
+  src: url('../../public/fonts/Sarang-site.woff2?v=176') format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -21,7 +21,7 @@
 
 @font-face {
   font-family: 'Sarang Full';
-  src: url('../../public/fonts/Sarang-full.woff2?v=174') format('woff2');
+  src: url('../../public/fonts/Sarang-full.woff2?v=176') format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -3715,7 +3715,7 @@ html.main-cinema #page-main { min-height: 0; }
   content: '';
   position: absolute;
   inset: 0;
-  background: #17120d url("../../public/videos/main-portrait-poster.jpg?v=174") center / cover no-repeat;
+  background: #17120d url("../../public/videos/main-portrait-poster.jpg?v=176") center / cover no-repeat;
   animation: cinemaStill 28s ease-in-out infinite alternate;
 }
 @keyframes cinemaStill {
@@ -4475,7 +4475,7 @@ html.sd-anim .song-page .song-nav:not(.sd-in) { opacity: 0; transform: translate
 .tab-veil.to-dark .tab-veil-paper {
   background:
     linear-gradient(rgba(23, 18, 13, .62), rgba(23, 18, 13, .62)),
-    #17120d url("../../public/videos/main-portrait-poster.jpg?v=174") center / cover no-repeat;
+    #17120d url("../../public/videos/main-portrait-poster.jpg?v=176") center / cover no-repeat;
 }
 .tab-veil.from-top .tab-veil-paper {
   -webkit-mask-image: linear-gradient(to bottom, #000 calc(var(--handoff, 0) * 140% - 40%), transparent calc(var(--handoff, 0) * 140%));
@@ -5197,6 +5197,37 @@ button.sl-note-card {
   color: var(--ink);
 }
 .ss-3d { margin-top: 20px; }
+
+/* 무대 이야기 글자 크기(가/가+) — 제목 줄에 붙어 있다가 내려 읽어도 위에 남는다 */
+.ss-top {
+  position: sticky;
+  top: -26px;                 /* .ns-paper 윗여백만큼 올려 종이 끝에 붙인다 */
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin: -26px calc(-1 * clamp(20px, 6vw, 28px)) 12px;
+  padding: 14px clamp(20px, 6vw, 28px) 8px;
+  background: var(--note-paper);
+  border-radius: 20px 20px 0 0;
+}
+.ss-top .ns-label { margin: 0; }
+.ss-top .lyric-size button { height: 34px; min-width: 44px; }
+
+/* 크게: 글만 키우고, 카드는 넓히고 높여서 한 줄에 들어가는 글자 수를 지킨다 */
+html.story-lg .stage-story { width: min(calc(100vw - 20px), 520px); }
+html.story-lg .stage-story .ns-paper { max-height: calc(84svh - 70px); padding-inline: clamp(18px, 5vw, 26px); }
+html.story-lg .stage-story .ss-top { margin-inline: calc(-1 * clamp(18px, 5vw, 26px)); padding-inline: clamp(18px, 5vw, 26px); }
+html.story-lg .stage-story .setlist-note-body { font-size: clamp(19px, 5.2vw, 21px); line-height: 1.85; }
+html.story-lg .stage-story .setlist-note-body + .setlist-note-body { margin-top: 18px; }
+html.story-lg .stage-story .ns-lead { font-size: clamp(23px, 6.4vw, 26px); line-height: 1.5; }
+html.story-lg .stage-story .ss-h { margin-top: 28px; font-size: clamp(20px, 5.6vw, 22px); }
+html.story-lg .stage-story .ss-verses li { font-size: clamp(17px, 4.8vw, 19px); padding: 12px 14px; }
+html.story-lg .stage-story .ss-verses b { font-size: clamp(15px, 4.2vw, 17px); }
+html.story-lg .stage-story .ss-end { font-size: clamp(21px, 5.8vw, 23px); }
+html.story-lg .stage-story .ss-3d { font-size: 17px; text-align: center; justify-content: center; }
+.stage-story .setlist-note-body, .ss-verses li, .ss-h { word-break: keep-all; overflow-wrap: anywhere; }
 
 /* ── 아이폰 사파리: 곡 리스트를 화면 끝까지 ──
    곡 리스트는 페이지가 아니라 안쪽 상자가 스크롤되어 사파리 아래 도구 막대가 접히지 않는다.

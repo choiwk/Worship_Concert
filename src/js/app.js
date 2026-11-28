@@ -615,33 +615,59 @@ function renderSongDetail(slug) {
 
 /* ── 가사 글자 크기 (보통 / 크게) ──
    예배 중에 휴대폰을 조금 떨어뜨려 들고 따라 부를 때를 위해. 고른 크기는 이 기기에 기억한다. */
-function _lyricLarge(set) {
+// 같은 가/가+ 단추를 곡 가사와 무대 이야기('왜 원형일까요?')에 따로 쓴다. 고른 크기는 저마다 기억한다.
+const _TEXT_SIZE = {
+  lyric: { key: 'lyric-size', cls: 'lyrics-lg', what: '가사' },
+  story: { key: 'story-size', cls: 'story-lg',  what: '글' }
+};
+function _sizeLarge(kind, set) {
+  const key = _TEXT_SIZE[kind].key;
   try {
-    if (set !== undefined) localStorage.setItem('lyric-size', set ? 'l' : 'n');
-    return localStorage.getItem('lyric-size') === 'l';
+    if (set !== undefined) localStorage.setItem(key, set ? 'l' : 'n');
+    return localStorage.getItem(key) === 'l';
   } catch (e) { return !!set; }
 }
-function _applyLyricSize(large) {
-  document.documentElement.classList.toggle('lyrics-lg', large);
-  document.querySelectorAll('.lyric-size button').forEach(b =>
+function _applySize(kind, large) {
+  document.documentElement.classList.toggle(_TEXT_SIZE[kind].cls, large);
+  document.querySelectorAll('.lyric-size[data-for="' + kind + '"] button').forEach(b =>
     b.setAttribute('aria-pressed', String((b.dataset.size === 'l') === large)));
 }
-function _lyricSizeControl() {
+function _sizeControl(kind, onChange) {
+  const what = _TEXT_SIZE[kind].what;
   const box = _el('div', 'lyric-size');
+  box.dataset.for = kind;
   box.setAttribute('role', 'group');
-  box.setAttribute('aria-label', '가사 글자 크기');
-  [['n', '가', '가사 보통 크기'], ['l', '가+', '가사 크게']].forEach(([key, text, label]) => {
+  box.setAttribute('aria-label', what + ' 글자 크기');
+  [['n', '가', what + ' 보통 크기'], ['l', '가+', what + ' 크게']].forEach(([key, text, label]) => {
     const b = _el('button', null, text);
     b.type = 'button';
     b.dataset.size = key;
     b.setAttribute('aria-label', label);
-    b.setAttribute('aria-pressed', String((key === 'l') === _lyricLarge()));
-    b.onclick = () => _applyLyricSize(_lyricLarge(key === 'l'));
+    b.setAttribute('aria-pressed', String((key === 'l') === _sizeLarge(kind)));
+    b.onclick = () => { _applySize(kind, _sizeLarge(kind, key === 'l')); if (onChange) onChange(); };
     box.appendChild(b);
   });
   return box;
 }
-_applyLyricSize(_lyricLarge());
+const _lyricSizeControl = () => _sizeControl('lyric');
+_applySize('lyric', _sizeLarge('lyric'));
+_applySize('story', _sizeLarge('story'));
+
+// 무대 이야기: 제목 줄 오른쪽에 단추. 크기를 바꿔도 읽던 자리를 잃지 않게 스크롤 비율을 지킨다.
+(function () {
+  const top = document.querySelector('#stageStory .ss-top');
+  const paper = document.querySelector('#stageStory .ns-paper');
+  if (!top || !paper) return;
+  let ratio = 0;
+  const ctl = _sizeControl('story', () => {
+    paper.scrollTop = ratio * (paper.scrollHeight - paper.clientHeight);
+  });
+  ctl.addEventListener('pointerdown', () => {
+    const max = paper.scrollHeight - paper.clientHeight;
+    ratio = max > 0 ? paper.scrollTop / max : 0;
+  });
+  top.appendChild(ctl);
+})();
 
 /* ── 곡 화면 돌아가기 단추: 머리말이 지나가면 곡 제목으로, 아래 얇은 선은 읽은 만큼 ── */
 let _songBackObs = null;
