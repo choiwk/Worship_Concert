@@ -13,7 +13,7 @@
 
 @font-face {
   font-family: 'Sarang';
-  src: url('../../public/fonts/Sarang-site.woff2?v=178') format('woff2');
+  src: url('../../public/fonts/Sarang-site.woff2?v=179') format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -21,7 +21,7 @@
 
 @font-face {
   font-family: 'Sarang Full';
-  src: url('../../public/fonts/Sarang-full.woff2?v=178') format('woff2');
+  src: url('../../public/fonts/Sarang-full.woff2?v=179') format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -3715,7 +3715,7 @@ html.main-cinema #page-main { min-height: 0; }
   content: '';
   position: absolute;
   inset: 0;
-  background: #17120d url("../../public/videos/main-portrait-poster.jpg?v=178") center / cover no-repeat;
+  background: #17120d url("../../public/videos/main-portrait-poster.jpg?v=179") center / cover no-repeat;
   animation: cinemaStill 28s ease-in-out infinite alternate;
 }
 @keyframes cinemaStill {
@@ -4478,7 +4478,7 @@ html.sd-anim .song-page .song-nav:not(.sd-in) { opacity: 0; transform: translate
 .tab-veil.to-dark .tab-veil-paper {
   background:
     linear-gradient(rgba(23, 18, 13, .62), rgba(23, 18, 13, .62)),
-    #17120d url("../../public/videos/main-portrait-poster.jpg?v=178") center / cover no-repeat;
+    #17120d url("../../public/videos/main-portrait-poster.jpg?v=179") center / cover no-repeat;
 }
 .tab-veil.from-top .tab-veil-paper {
   -webkit-mask-image: linear-gradient(to bottom, #000 calc(var(--handoff, 0) * 140% - 40%), transparent calc(var(--handoff, 0) * 140%));
@@ -5167,6 +5167,33 @@ button.sl-note-card {
   text-decoration-color: rgba(240, 195, 168, .6);
   cursor: pointer;
 }
+/* 「왜 원형일까요?」 물음표 오른쪽 위에 작은 별 + 클릭! — 눌러 보라는 손글씨 쪽지 */
+.stage-more { position: relative; }
+.stage-tap {
+  position: absolute;
+  left: calc(100% - 6px);
+  bottom: calc(100% - 16px);
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  width: max-content;          /* 단추 오른쪽 밖으로 나가 있어 폭을 따로 잡지 않으면 별이 눌려 사라진다 */
+  font-size: 14px;
+  line-height: 1;
+  color: #f0c3a8;
+  white-space: nowrap;
+  text-decoration: none;
+  pointer-events: none;
+  transform: rotate(-14deg);
+  transform-origin: 0 100%;
+  animation: stageTap 2.4s ease-in-out infinite;
+}
+.stage-tap svg { width: 13px; height: 13px; flex-shrink: 0; fill: currentColor; }
+@keyframes stageTap {
+  0%, 70%, 100% { transform: rotate(-14deg) scale(1); }
+  80%           { transform: rotate(-6deg) scale(1.15); }
+  90%           { transform: rotate(-18deg) scale(1); }
+}
+@media (prefers-reduced-motion: reduce) { .stage-tap { animation: none; } }
 .stage-more:focus-visible, .stage-3d:focus-visible { outline: 2px solid #f0c3a8; outline-offset: 3px; }
 
 /* 무대 이야기 팝업 — 콘티 이야기와 같은 카드, 하트 무늬 없이 종이빛만 */
