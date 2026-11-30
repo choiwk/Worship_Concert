@@ -618,7 +618,8 @@ function renderSongDetail(slug) {
 // 같은 가/가+ 단추를 곡 가사와 무대 이야기('왜 원형일까요?')에 따로 쓴다. 고른 크기는 저마다 기억한다.
 const _TEXT_SIZE = {
   lyric: { key: 'lyric-size', cls: 'lyrics-lg', what: '가사' },
-  story: { key: 'story-size', cls: 'story-lg',  what: '글' }
+  story: { key: 'story-size', cls: 'story-lg',  what: '글' },
+  team:  { key: 'team-size',  cls: 'team-lg',   what: '팀 소개 글' }   // 기본은 보통 크기
 };
 function _sizeLarge(kind, set) {
   const key = _TEXT_SIZE[kind].key;
@@ -652,6 +653,21 @@ function _sizeControl(kind, onChange) {
 const _lyricSizeControl = () => _sizeControl('lyric');
 _applySize('lyric', _sizeLarge('lyric'));
 _applySize('story', _sizeLarge('story'));
+
+// 팀 소개: 화면 오른쪽 위에 떠 있는 단추. 크기를 바꿔도 읽던 자리를 지킨다.
+(function () {
+  const slot = document.getElementById('storySizeSlot');
+  if (!slot) return;
+  let ratio = 0;
+  const root = document.scrollingElement || document.documentElement;
+  const ctl = _sizeControl('team', () => { root.scrollTop = ratio * (root.scrollHeight - root.clientHeight); });
+  ctl.addEventListener('pointerdown', () => {
+    const max = root.scrollHeight - root.clientHeight;
+    ratio = max > 0 ? root.scrollTop / max : 0;
+  });
+  slot.appendChild(ctl);
+})();
+_applySize('team', _sizeLarge('team'));
 
 // 무대 이야기: 제목 줄 오른쪽에 단추. 크기를 바꿔도 읽던 자리를 잃지 않게 스크롤 비율을 지킨다.
 (function () {

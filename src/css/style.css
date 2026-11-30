@@ -13,7 +13,7 @@
 
 @font-face {
   font-family: 'Sarang';
-  src: url('../../public/fonts/Sarang-site.woff2?v=180') format('woff2');
+  src: url('../../public/fonts/Sarang-site.woff2?v=182') format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -21,7 +21,7 @@
 
 @font-face {
   font-family: 'Sarang Full';
-  src: url('../../public/fonts/Sarang-full.woff2?v=180') format('woff2');
+  src: url('../../public/fonts/Sarang-full.woff2?v=182') format('woff2');
   font-weight: 400;
   font-style: normal;
   font-display: swap;
@@ -3715,7 +3715,7 @@ html.main-cinema #page-main { min-height: 0; }
   content: '';
   position: absolute;
   inset: 0;
-  background: #17120d url("../../public/videos/main-portrait-poster.jpg?v=180") center / cover no-repeat;
+  background: #17120d url("../../public/videos/main-portrait-poster.jpg?v=182") center / cover no-repeat;
   animation: cinemaStill 28s ease-in-out infinite alternate;
 }
 @keyframes cinemaStill {
@@ -4478,7 +4478,7 @@ html.sd-anim .song-page .song-nav:not(.sd-in) { opacity: 0; transform: translate
 .tab-veil.to-dark .tab-veil-paper {
   background:
     linear-gradient(rgba(23, 18, 13, .62), rgba(23, 18, 13, .62)),
-    #17120d url("../../public/videos/main-portrait-poster.jpg?v=180") center / cover no-repeat;
+    #17120d url("../../public/videos/main-portrait-poster.jpg?v=182") center / cover no-repeat;
 }
 .tab-veil.from-top .tab-veil-paper {
   -webkit-mask-image: linear-gradient(to bottom, #000 calc(var(--handoff, 0) * 140% - 40%), transparent calc(var(--handoff, 0) * 140%));
@@ -5523,3 +5523,20 @@ html.boot-paper .boot { background: var(--paper); color: var(--ink); --boot-trac
   font-variant-numeric: tabular-nums;
 }
 @media (prefers-reduced-motion: reduce) { .boot { transition: none; } }
+
+
+/* ── 팀 소개 글자 크기(가/가+) — 기본은 보통. 화면 오른쪽 위에 떠 있어 읽는 중에도 바꿀 수 있다 ── */
+.story-size-slot {
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 44px);
+  right: max(12px, calc(50vw - var(--max-w) / 2 + 12px));
+  z-index: 600;
+}
+.story-size-slot .lyric-size { margin-left: 0; box-shadow: 0 2px 10px rgba(50, 44, 37, .12); }
+.story-size-slot .lyric-size button { height: 34px; min-width: 44px; }
+html.team-lg #page-story .open-sub      { font-size: clamp(18px, 4.6vw, 21px); }
+html.team-lg #page-story .ch-label      { font-size: clamp(15px, 3.6vw, 16px); }
+html.team-lg #page-story .scene-headline{ font-size: clamp(23px, 6.4vw, 29px); }
+html.team-lg #page-story .scene-body    { font-size: clamp(17px, 4.6vw, 19px); line-height: 2.05; }
+html.team-lg #page-story .quote-text    { font-size: clamp(18px, 5.2vw, 21px); }
+html.team-lg #page-story .quote-ref     { font-size: clamp(16px, 3.8vw, 18px); }
