@@ -172,6 +172,55 @@ function _extLink(href, label, cls, ariaText) {
   return a;
 }
 
+/** 유튜브 주소 → 사이트 안 재생용 embed 주소. range 가 있으면 그 구간만 ([시작, 끝], 초 또는 'm:ss') */
+function _ytEmbedSrc(url, range) {
+  const m = String(url).match(/(?:youtu\.be\/|[?&]v=|embed\/)([\w-]{11})/);
+  if (!m) return null;
+  const sec = v => typeof v === 'number' ? v : String(v).split(':').reduce((a, b) => a * 60 + Number(b), 0);
+  let src = 'https://www.youtube-nocookie.com/embed/' + m[1] + '?autoplay=1&playsinline=1&rel=0';
+  if (range) src += '&start=' + sec(range[0]) + '&end=' + sec(range[1]);
+  return src;
+}
+
+/** 누르면 사이트 안에 유튜브 플레이어를 펼치는 단추. 주소를 못 읽으면 예전처럼 새 탭 링크 */
+function _ytButton(url, range, cls, name, after) {
+  const label = range ? t('songs.highlight', '하이라이트 듣기') : t('songs.listen', '곡 듣기');
+  const src = _ytEmbedSrc(url, range);
+  if (!src) return _extLink(url, t('songs.youtube', 'YouTube에서 듣기'), cls, name + ' 유튜브에서 듣기');
+
+  const btn = _el('button', cls);
+  btn.type = 'button';
+  btn.setAttribute('aria-label', name + ' ' + label);
+  btn.setAttribute('aria-expanded', 'false');
+  btn.appendChild(_el('span', null, label));
+  btn.addEventListener('click', () => {
+    let box = btn._player;
+    if (!box) {
+      box = btn._player = _el('div', 'song-player');
+      const frame = document.createElement('iframe');
+      frame.src = src;
+      frame.title = name + ' 영상';
+      frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      frame.allowFullscreen = true;
+      box.appendChild(frame);
+      // 올린 사람이 다른 사이트 재생을 막아 둔 영상은 플레이어가 안 열리므로 빠져나갈 길을 남긴다
+      box.appendChild(_extLink(url, t('songs.youtubeOpen', 'YouTube에서 열기'), 'song-player-out', name + ' 유튜브에서 열기'));
+      (after || btn).after(box);
+      btn.setAttribute('aria-expanded', 'true');
+    }
+    // 영상 소리와 겹치지 않게 배경음악은 멈춘다 (아래 재생 막대에서 다시 들을 수 있다).
+    // 이 단추가 첫 클릭이면 문서의 '첫 클릭에 배경음악 시작'이 뒤이어 돌므로 그것도 뗀다.
+    document.removeEventListener('click', _tryStartBgm);
+    if (_bgm && !_bgm.paused) {
+      _bgm.pause();
+      const bar = document.getElementById('nowPlaying');
+      if (bar) bar.classList.add('paused');
+    }
+    box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+  });
+  return btn;
+}
+
 function findSong(slug) {
   for (let i = 0; i < SONGS.length; i++) if (SONGS[i].slug === slug) return SONGS[i];
   for (let i = 0; i < SONGS.length; i++) if (SONGS[i].noEnd === slug) return SONGS[i];   // #/songs/07 → 06-07 묶음
@@ -207,6 +256,13 @@ function renderSongList() {
 
     const a = _el('a', 'song-row' + (isLeadSong(song) ? ' is-featured' : ''));
     a.href = '#/songs/' + song.slug;
+    // 누르면 화면을 바꾸지 않고 곡 카드 창을 띄운다. 주소(#/songs/07)는 공유·새 탭 열기용으로 남긴다
+    a.setAttribute('aria-haspopup', 'dialog');
+    a.addEventListener('click', (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button) return;
+      e.preventDefault();
+      openSongCard(song.slug);
+    });
     const hasVerse = song.parts.some(p => p.bible);
     const subs = song.parts.slice(1).filter(p => p.label);
     a.setAttribute('aria-label',
@@ -486,28 +542,9 @@ function _metaTag(iconId, label) {
 
 let _lastSongSlug = null;
 
-function renderSongDetail(slug) {
-  _lastSongSlug = slug;
-  const wrap = document.getElementById('songDetail');
-  const song = findSong(slug);
-  if (!wrap || !song) return false;
-
-  const idx = SONGS.indexOf(song);
-  wrap.innerHTML = '';
-  wrap.className = song.tag === '기도' ? 'is-prayer' : '';
-
-  /* 목록으로 돌아가기 — 화살표를 원형 아이콘으로 분리해 뒤로가기임을 분명히 한다 */
-  const back = _el('a', 'song-back');
-  back.href = '#/songs';
-  back.setAttribute('aria-label', '곡 리스트로 돌아가기');
-  const backIcon = _el('span', 'song-back-icon', '←');
-  backIcon.setAttribute('aria-hidden', 'true');
-  back.appendChild(backIcon);
-  back.appendChild(_el('span', 'song-back-label', t('songs.back', '곡 리스트')));
-  // 머리말이 화면 위로 지나가면 '곡 리스트' 자리에 지금 곡 번호와 제목을 보여 준다
-  back.appendChild(_el('span', 'song-back-now', _songNo(song) + '  ' + _songTitle(song)));
-  wrap.appendChild(back);
-
+/* 곡 머리말·듣기·가사·말씀 — 곡 상세 화면과 곡 카드 창이 함께 쓴다.
+   inCard 면 제목을 h2 로, 말씀은 팝업 대신 본문을 바로 보여 준다. */
+function _songContent(song, wrap, inCard) {
   /* 머리말 */
   const head = _el('header', 'song-head');
   // 몇 번째 곡인지 — 리스트의 장 표시(01 - 05 / 13)와 같은 모양
@@ -517,7 +554,8 @@ function renderSongDetail(slug) {
   head.appendChild(num);
   const sec = _songSection(song);
   if (sec) head.appendChild(sec);
-  const h1 = _el('h1', 'song-head-title', _songTitle(song));
+  const h1 = _el(inCard ? 'h2' : 'h1', 'song-head-title', _songTitle(song));
+  if (inCard) h1.id = 'songCardTitle';
   head.appendChild(h1);
   if (song.artist) head.appendChild(_el('p', 'song-head-artist', song.artist));
   if (song.tag) {
@@ -532,7 +570,7 @@ function renderSongDetail(slug) {
   /* 유튜브 + 가사 글자 크기 — 제목 바로 아래, 가사 시작 전 */
   const tools = _el('div', 'song-tools');
   if (song.youtube) {
-    const yt = _extLink(song.youtube, t('songs.youtube', 'YouTube에서 듣기'), 'song-yt', song.title + ' 유튜브에서 듣기');
+    const yt = _ytButton(song.youtube, song.highlight, 'song-yt', song.title, tools);
     const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     icon.setAttribute('width', '16'); icon.setAttribute('height', '16');
     icon.setAttribute('fill', 'currentColor'); icon.setAttribute('aria-hidden', 'true');
@@ -560,9 +598,7 @@ function renderSongDetail(slug) {
       // 이어 부르는 곡은 자기 영상이 따로 있다. 위 큰 버튼은 첫 곡 것이라
       // 여기서 따로 걸어 준다.
       if (part.youtube) {
-        const link = _extLink(part.youtube, t('songs.youtube', 'YouTube에서 듣기'), 'song-part-yt',
-                              part.label + ' 유튜브에서 듣기');
-        sec.appendChild(link);
+        sec.appendChild(_ytButton(part.youtube, part.highlight, 'song-part-yt', part.label));
       }
     }
     else if (i === 0) sec.appendChild(_el('h2', 'song-part-label sr-only', t('songs.lyrics', '가사')));
@@ -577,6 +613,25 @@ function renderSongDetail(slug) {
       word.appendChild(_el('p', 'song-word-label', t('songs.verseLabel', '이 곡과 함께 묵상할 말씀')));
       word.appendChild(_el('p', 'song-word-ref', part.bible.ref));
 
+      // 곡 카드는 이미 창 위에 떠 있으므로 말씀 창을 한 겹 더 띄우지 않고 본문을 바로 보여 준다
+      if (inCard) {
+        if (part.bible.note) word.appendChild(_el('p', 'song-card-note', part.bible.note));
+        part.bible.verses.forEach(v => {
+          const p = _el('p', 'song-card-verse');
+          const n = _el('sup', null, String(v[0]));
+          n.setAttribute('aria-hidden', 'true');
+          p.append(n, v[1]);
+          word.appendChild(p);
+        });
+        const src = _el('p', 'song-card-src');
+        src.appendChild(_el('span', null, part.bible.version));
+        src.appendChild(_extLink(part.bible.url, t('songs.fullChapter', '전체 장 읽기'), 'song-card-full', part.bible.ref + ' 전체 장 읽기'));
+        word.appendChild(src);
+        sec.appendChild(word);
+        wrap.appendChild(sec);
+        return;
+      }
+
       const btn = _el('button', 'song-word-link', t('songs.readVerse', '말씀 보기'));
       btn.type = 'button';
       btn.setAttribute('aria-label', part.bible.ref + ' 본문 보기');
@@ -587,6 +642,33 @@ function renderSongDetail(slug) {
     }
     wrap.appendChild(sec);
   });
+
+  return head;
+}
+
+function renderSongDetail(slug) {
+  _lastSongSlug = slug;
+  const wrap = document.getElementById('songDetail');
+  const song = findSong(slug);
+  if (!wrap || !song) return false;
+
+  const idx = SONGS.indexOf(song);
+  wrap.innerHTML = '';
+  wrap.className = song.tag === '기도' ? 'is-prayer' : '';
+
+  /* 목록으로 돌아가기 — 화살표를 원형 아이콘으로 분리해 뒤로가기임을 분명히 한다 */
+  const back = _el('a', 'song-back');
+  back.href = '#/songs';
+  back.setAttribute('aria-label', '곡 리스트로 돌아가기');
+  const backIcon = _el('span', 'song-back-icon', '←');
+  backIcon.setAttribute('aria-hidden', 'true');
+  back.appendChild(backIcon);
+  back.appendChild(_el('span', 'song-back-label', t('songs.back', '곡 리스트')));
+  // 머리말이 화면 위로 지나가면 '곡 리스트' 자리에 지금 곡 번호와 제목을 보여 준다
+  back.appendChild(_el('span', 'song-back-now', _songNo(song) + '  ' + _songTitle(song)));
+  wrap.appendChild(back);
+
+  const head = _songContent(song, wrap, false);
 
   /* 이전 / 다음 곡 */
   const nav = _el('nav', 'song-nav');
@@ -1630,7 +1712,10 @@ const OVERLAYS = {
   word:   { backdrop: 'wordBackdrop',   panel: 'wordSheet'   },
   wordRead: { backdrop: 'wordReadBackdrop', panel: 'wordReadModal' },
   note:   { backdrop: 'noteBackdrop',   panel: 'noteScroll'  },
-  stage:  { backdrop: 'stageBackdrop',  panel: 'stageStory'  }
+  stage:  { backdrop: 'stageBackdrop',  panel: 'stageStory'  },
+  // 닫히면(ESC·배경·닫기 모두) 재생 중인 영상을 걷어내 소리를 끈다
+  song:   { backdrop: 'songBackdrop',   panel: 'songCard',
+            onClose: () => document.querySelectorAll('#songCardPaper .song-player').forEach(p => p.remove()) }
 };
 
 let _openOverlays = [];   // 여러 개가 겹쳐도 스크롤 잠금이 어긋나지 않게 스택으로
@@ -1665,6 +1750,7 @@ function closeOverlay(name) {
 
   document.getElementById(o.backdrop).classList.remove('open');
   panel.classList.remove('open');
+  if (o.onClose) o.onClose();
 
   // 창 안의 입력칸에 커서가 남아 있으면 키보드도 남는다. 닫을 때 반드시 뺀다.
   // (아이폰은 버튼을 눌러도 버튼에 초점을 주지 않아, 아래에서 '누른 버튼'으로
@@ -1794,6 +1880,38 @@ function openSetlistNote() {
 }
 
 function closeSetlistNote() { closeOverlay('note'); }
+
+/* ══════════════════════════════════
+   곡 카드 — 곡 리스트에서 곡을 누르면 화면 전환 없이 뜨는 창.
+   곡 상세와 같은 내용(듣기·가사·말씀)을 _songContent 로 그린다. ← → 로 옆 곡으로 넘긴다.
+══════════════════════════════════ */
+function openSongCard(slug) {
+  const song = findSong(slug);
+  const paper = document.getElementById('songCardPaper');
+  if (!song || !paper) return;
+  paper.innerHTML = '';
+  _songContent(song, paper, true);
+  paper.scrollTop = 0;
+
+  const idx = SONGS.indexOf(song);
+  [['songCardPrev', SONGS[idx - 1], '이전 곡'], ['songCardNext', SONGS[idx + 1], '다음 곡']].forEach(([id, target, dir]) => {
+    const b = document.getElementById(id);
+    b.style.visibility = target ? '' : 'hidden';   // 첫 곡·끝 곡에서도 닫기 단추가 가운데에 머물게
+    b.disabled = !target;
+    if (target) {
+      b.setAttribute('aria-label', dir + ': ' + _songNo(target) + '번 ' + _songTitle(target));
+      b.onclick = () => openSongCard(target.slug);
+    }
+  });
+
+  const close = document.querySelector('#songCard .ns-close');
+  const wasOpen = _isOverlayOpen('song');
+  if (!wasOpen) openOverlay('song');
+  // 처음 열 때, 또는 끝 곡에 닿아 누르던 화살표가 사라졌을 때 초점을 닫기 단추로
+  if (!wasOpen || !document.getElementById('songCard').contains(document.activeElement)) close.focus({ preventScroll: true });
+}
+
+function closeSongCard() { closeOverlay('song'); }
 
 /* 메인 '무대 이야기' 장면의 「왜 원형인지 읽기」 — 같은 카드 팝업 */
 function openStageStory() {
