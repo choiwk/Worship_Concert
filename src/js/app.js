@@ -696,19 +696,20 @@ function renderSongDetail(slug) {
 }
 
 /* ── 가사 글자 크기 (보통 / 크게) ──
-   예배 중에 휴대폰을 조금 떨어뜨려 들고 따라 부를 때를 위해. 고른 크기는 이 기기에 기억한다. */
-// 같은 가/가+ 단추를 곡 가사와 무대 이야기('왜 원형일까요?')에 따로 쓴다. 고른 크기는 저마다 기억한다.
+   예배 중에 휴대폰을 조금 떨어뜨려 들고 따라 부를 때를 위해. 페이지를 새로 열면 늘 보통(가)에서 시작하고,
+   고른 크기는 그 방문 동안만 유지한다. */
+// 같은 가/가+ 단추를 곡 가사와 무대 이야기('왜 원형일까요?')·팀 소개에 따로 쓴다.
 const _TEXT_SIZE = {
   lyric: { key: 'lyric-size', cls: 'lyrics-lg', what: '가사' },
   story: { key: 'story-size', cls: 'story-lg',  what: '글' },
-  team:  { key: 'team-size',  cls: 'team-lg',   what: '팀 소개 글' }   // 기본은 보통 크기
+  team:  { key: 'team-size',  cls: 'team-lg',   what: '팀 소개 글' }
 };
+const _sizeNow = {};
+// 예전에 기기에 남겨 둔 크기는 지운다. 남아 있으면 다음 방문에 가+로 시작했다.
+try { Object.values(_TEXT_SIZE).forEach(s => localStorage.removeItem(s.key)); } catch (e) { /* 저장이 막혀 있어도 그만 */ }
 function _sizeLarge(kind, set) {
-  const key = _TEXT_SIZE[kind].key;
-  try {
-    if (set !== undefined) localStorage.setItem(key, set ? 'l' : 'n');
-    return localStorage.getItem(key) === 'l';
-  } catch (e) { return !!set; }
+  if (set !== undefined) _sizeNow[kind] = !!set;
+  return !!_sizeNow[kind];
 }
 function _applySize(kind, large) {
   document.documentElement.classList.toggle(_TEXT_SIZE[kind].cls, large);
@@ -1901,6 +1902,8 @@ function openSongCard(slug) {
     if (target) {
       b.setAttribute('aria-label', dir + ': ' + _songNo(target) + '번 ' + _songTitle(target));
       b.onclick = () => openSongCard(target.slug);
+      // 다음 곡 단추는 넓은 띠라서 몇 번째 곡으로 가는지 글로 보여 준다
+      if (id === 'songCardNext') b.textContent = '다음 곡 ' + _songNo(target) + ' →';
     }
   });
 
